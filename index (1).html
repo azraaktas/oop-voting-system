@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OOP Oylama Sistemi</title>
+    <style>
+      * {
+          box-sizing: border-box;
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      
+      body {
+          margin: 0;
+          padding: 0;
+          background-color: #f5f5f5;
+          color: #333;
+      }
+      
+      .container {
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 20px;
+      }
+      
+      header {
+          background-color: #2c3e50;
+          color: white;
+          padding: 20px 0;
+          text-align: center;
+          margin-bottom: 30px;
+          border-radius: 5px;
+      }
+      
+      .login-section, .voting-section, .results-section, .admin-section {
+          background-color: white;
+          padding: 20px;
+          margin-bottom: 20px;
+          border-radius: 5px;
+          box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+          display: none;
+      }
+      
+      .active {
+          display: block;
+      }
+      
+      h2 {
+          color: #2c3e50;
+          border-bottom: 1px solid #eee;
+          padding-bottom: 10px;
+      }
+      
+      .form-group {
+          margin-bottom: 15px;
+      }
+      
+      label {
+          display: block;
+          margin-bottom: 5px;
+          font-weight: bold;
+      }
+      
+      input, select, button {
+          width: 100%;
+          padding: 10px;
+          border: 1px solid #ddd;
+          border-radius: 4px;
+          font-size: 16px;
+      }
+      
+      button {
+          background-color: #3498db;
+          color: white;
+          border: none;
+          cursor: pointer;
+          margin-top: 10px;
+          transition: background-color 0.3s;
+      }
+      
+      button:hover {
+          background-color: #2980b9;
+      }
+      
+      .admin-btn {
+          background-color: #e74c3c;
+      }
+      
+      .admin-btn:hover {
+          background-color: #c0392b;
+      }
+      
+      .vote-options {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+      }
+      
+      .vote-option {
+          display: flex;
+          align-items: center;
+          padding: 10px;
+          border: 1px solid #ddd;
+          border-radius: 4px;
+          cursor: pointer;
+          transition: background-color 0.3s;
+      }
+      
+      .vote-option:hover {
+          background-color: #f9f9f9;
+      }
+      
+      .vote-option input {
+          width: auto;
+          margin-right: 10px;
+      }
+      
+      .results-container {
+          margin-top: 20px;
+      }
+      
+      .result-item {
+          margin-bottom: 15px;
+      }
+      
+      .result-bar {
+          height: 20px;
+          background-color: #3498db;
+          border-radius: 4px;
+          margin-top: 5px;
+      }
+      
+      .nav {
+          display: flex;
+          justify-content: space-between;
+          margin-bottom: 20px;
+      }
+      
+      .nav button {
+          width: auto;
+          padding: 10px 20px;
+      }
+      
+      .admin-controls {
+          margin-top: 20px;
+          border-top: 1px solid #eee;
+          padding-top: 20px;
+      }
+      
+      .poll-list {
+          margin-bottom: 20px;
+      }
+      
+      .poll-item {
+          padding: 10px;
+          border: 1px solid #ddd;
+          border-radius: 4px;
+          margin-bottom: 10px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+      }
+      
+      .poll-status {
+          padding: 5px 10px;
+          border-radius: 4px;
+          font-size: 12px;
+          font-weight: bold;
+      }
+      
+      .status-active {
+          background-color: #2ecc71;
+          color: white;
+      }
+      
+      .status-closed {
+          background-color: #95a5a6;
+          color: white;
+      }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+        <h1>Oylama Sistemi</h1>
+    </header>
+    
+    <div class="login-section active" id="loginSection">
+        <h2>Kullanıcı Girişi</h2>
+        <div class="form-group">
+            <label for="username">Kullanıcı Adı</label>
+            <input type="text" id="username" placeholder="Kullanıcı adınızı girin">
+        </div>
+        <div class="form-group">
+            <label for="password">Şifre</label>
+            <input type="password" id="password" placeholder="Şifrenizi girin">
+        </div>
+        <div class="form-group">
+            <label for="userType">Kullanıcı Türü</label>
+            <select id="userType">
+                <option value="user">Normal Kullanıcı</option>
+                <option value="admin">Yönetici</option>
+            </select>
+        </div>
+        <button id="loginBtn">Giriş Yap</button>
+    </div>
+    
+    <div class="voting-section" id="votingSection">
+        <div class="nav">
+            <button id="viewResultsBtn">Sonuçları Görüntüle</button>
+            <button id="logoutBtn">Çıkış Yap</button>
+        </div>
+        
+        <h2>Aktif Oylamalar</h2>
+        <div id="activePolls"></div>
+    </div>
+    
+    <div class="results-section" id="resultsSection">
+        <div class="nav">
+            <button id="backToVotingBtn">Oylamaya Dön</button>
+            <button id="logoutResultsBtn">Çıkış Yap</button>
+        </div>
+        
+        <h2>Oylama Sonuçları</h2>
+        <div id="resultsContainer" class="results-container"></div>
+    </div>
+    
+    <div class="admin-section" id="adminSection">
+        <div class="nav">
+            <button id="adminViewResultsBtn">Sonuçları Görüntüle</button>
+            <button id="adminLogoutBtn">Çıkış Yap</button>
+        </div>
+        
+        <h2>Yönetici Paneli</h2>
+        
+        <div class="admin-controls">
+            <h3>Yeni Oylama Ekle</h3>
+            <div class="form-group">
+                <label for="pollQuestion">Oylama Sorusu</label>
+                <input type="text" id="pollQuestion" placeholder="Oylama sorusunu girin">
+            </div>
+            <div class="form-group">
+                <label>Seçenekler</label>
+                <div id="pollOptions">
+                    <input type="text" class="poll-option" placeholder="Seçenek 1">
+                    <input type="text" class="poll-option" placeholder="Seçenek 2">
+                </div>
+                <button id="addOptionBtn">Seçenek Ekle</button>
+            </div>
+            <button id="createPollBtn">Oylama Oluştur</button>
+        </div>
+        
+        <div class="admin-controls">
+            <h3>Mevcut Oylamalar</h3>
+            <div id="adminPollList" class="poll-list"></div>
+        </div>
+    </div>
+</div>
+
+    <script>
+        // 1. MODEL KATMANI
+        class User {
+            constructor(username, password, type = 'user') {
+                this.username = username;
+                this.password = password;
+                this.type = type;
+            }
+        }
+
+        class PollOption {
+            constructor(text, votes = 0) {
+                this.text = text;
+                this.votes = votes;
+            }
+        }
+
+        class Poll {
+            constructor(id, question, options = [], isActive = true) {
+                this.id = id;
+                this.question = question;
+                this.options = options.map(opt => 
+                    opt instanceof PollOption ? opt : new PollOption(opt.text, opt.votes));
+                this.isActive = isActive;
+            }
+
+            addVote(optionIndex) {
+                if (!this.isActive || optionIndex < 0 || optionIndex >= this.options.length) {
+                    return false;
+                }
+                this.options[optionIndex].votes++;
+                return true;
+            }
+
+            toggleStatus() {
+                this.isActive = !this.isActive;
+                return this.isActive;
+            }
+
+            getTotalVotes() {
+                return this.options.reduce((total, option) => total + option.votes, 0);
+            }
+        }
+
+        // 2. SERVİS KATMANI
+        class AuthService {
+            constructor() {
+                this.users = [
+                    new User('user', 'user123', 'user'),
+                    new User('admin', 'admin123', 'admin')
+                ];
+                this.currentUser = null;
+            }
+
+            login(username, password) {
+                const user = this.users.find(u => 
+                    u.username === username && u.password === password);
+                if (user) {
+                    this.currentUser = user;
+                    return true;
+                }
+                return false;
+            }
+
+            logout() {
+                this.currentUser = null;
+            }
+
+            isAdmin() {
+                return this.currentUser?.type === 'admin';
+            }
+
+            isLoggedIn() {
+                return this.currentUser !== null;
+            }
+        }
+
+        class PollService {
+            constructor() {
+                this.polls = [
+                    new Poll(1, "En sevdiğiniz programlama dili?", [
+                        new PollOption("JavaScript", 10),
+                        new PollOption("Python", 15),
+                        new PollOption("Java", 7)
+                    ]),
+                    new Poll(2, "Hangi frontend framework?", [
+                        new PollOption("React", 12),
+                        new PollOption("Vue", 8)
+                    ], false)
+                ];
+                this.votedPolls = [];
+            }
+
+            getActivePolls() {
+                return this.polls.filter(poll => poll.isActive);
+            }
+
+            getPollById(id) {
+                return this.polls.find(poll => poll.id === id);
+            }
+
+            createPoll(question, options) {
+                const newPoll = new Poll(
+                    this.polls.length + 1,
+                    question,
+                    options.map(text => new PollOption(text))
+                );
+                this.polls.push(newPoll);
+                return newPoll;
+            }
+
+            vote(pollId, optionIndex) {
+                const poll = this.getPollById(pollId);
+                if (!poll || !poll.isActive || this.hasVoted(pollId)) {
+                    return false;
+                }
+                
+                if (poll.addVote(optionIndex)) {
+                    this.votedPolls.push(pollId);
+                    return true;
+                }
+                return false;
+            }
+
+            hasVoted(pollId) {
+                return this.votedPolls.includes(pollId);
+            }
+
+            togglePollStatus(pollId) {
+                const poll = this.getPollById(pollId);
+                if (poll) {
+                    poll.toggleStatus();
+                    return true;
+                }
+                return false;
+            }
+
+            deletePoll(pollId) {
+                const index = this.polls.findIndex(poll => poll.id === pollId);
+                if (index !== -1) {
+                    this.polls.splice(index, 1);
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        // 3. VIEW KATMANI
+        class ViewManager {
+            constructor() {
+                this.sections = {
+                    login: document.getElementById('loginSection'),
+                    voting: document.getElementById('votingSection'),
+                    results: document.getElementById('resultsSection'),
+                    admin: document.getElementById('adminSection')
+                };
+            }
+
+            showSection(sectionName) {
+                //  gizle
+                Object.values(this.sections).forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // bölümü göster
+                if (this.sections[sectionName]) {
+                    this.sections[sectionName].classList.add('active');
+                }
+            }
+
+            bindLogin(handler) {
+                document.getElementById('loginBtn').addEventListener('click', () => {
+                    const username = document.getElementById('username').value;
+                    const password = document.getElementById('password').value;
+                    const userType = document.getElementById('userType').value;
+                    handler(username, password, userType);
+                });
+            }
+
+            bindLogout(handler) {
+                ['logoutBtn', 'logoutResultsBtn', 'adminLogoutBtn'].forEach(id => {
+                    document.getElementById(id)?.addEventListener('click', handler);
+                });
+            }
+
+            renderActivePolls(polls, votedPolls, voteHandler) {
+                const container = document.getElementById('activePolls');
+                container.innerHTML = '';
+
+                if (polls.length === 0) {
+                    container.innerHTML = '<p>Şu anda aktif oylama bulunmamaktadır.</p>';
+                    return;
+                }
+
+                polls.forEach(poll => {
+                    const hasVoted = votedPolls.includes(poll.id);
+                    const pollElement = this.createPollElement(poll, hasVoted, voteHandler);
+                    container.appendChild(pollElement);
+                });
+            }
+
+            createPollElement(poll, hasVoted, voteHandler) {
+                const pollElement = document.createElement('div');
+                pollElement.className = 'poll-item';
+                
+                const questionElement = document.createElement('h3');
+                questionElement.textContent = poll.question;
+                pollElement.appendChild(questionElement);
+
+                if (hasVoted) {
+                    const votedMsg = document.createElement('p');
+                    votedMsg.textContent = 'Bu oylamaya zaten katıldınız.';
+                    votedMsg.style.color = '#e74c3c';
+                    pollElement.appendChild(votedMsg);
+                } else {
+                    const optionsContainer = document.createElement('div');
+                    optionsContainer.className = 'vote-options';
+                    
+                    poll.options.forEach((option, index) => {
+                        const optionElement = document.createElement('div');
+                        optionElement.className = 'vote-option';
+                        
+                        const radioInput = document.createElement('input');
+                        radioInput.type = 'radio';
+                        radioInput.name = `poll_${poll.id}`;
+                        radioInput.id = `option_${poll.id}_${index}`;
+                        radioInput.value = index;
+                        
+                        const label = document.createElement('label');
+                        label.htmlFor = `option_${poll.id}_${index}`;
+                        label.textContent = option.text;
+                        
+                        optionElement.appendChild(radioInput);
+                        optionElement.appendChild(label);
+                        optionsContainer.appendChild(optionElement);
+                    });
+                    
+                    const voteBtn = document.createElement('button');
+                    voteBtn.textContent = 'Oy Ver';
+                    voteBtn.addEventListener('click', () => {
+                        const selectedOption = document.querySelector(`input[name="poll_${poll.id}"]:checked`);
+                        if (selectedOption) {
+                            voteHandler(poll.id, parseInt(selectedOption.value));
+                        } else {
+                            alert('Lütfen bir seçenek seçin!');
+                        }
+                    });
+                    
+                    pollElement.appendChild(optionsContainer);
+                    pollElement.appendChild(voteBtn);
+                }
+                
+                return pollElement;
+            }
+
+            renderResults(polls, isAdmin = false) {
+                const container = document.getElementById('resultsContainer');
+                container.innerHTML = '';
+
+                if (polls.length === 0) {
+                    container.innerHTML = '<p>Henüz hiç oylama oluşturulmamış.</p>';
+                    return;
+                }
+
+                polls.forEach(poll => {
+                    const pollElement = document.createElement('div');
+                    pollElement.className = 'poll-item';
+                    
+                    const questionElement = document.createElement('h3');
+                    questionElement.textContent = poll.question;
+                    
+                    const statusElement = document.createElement('span');
+                    statusElement.className = `poll-status ${poll.isActive ? 'status-active' : 'status-closed'}`;
+                    statusElement.textContent = poll.isActive ? 'Aktif' : 'Kapalı';
+                    
+                    questionElement.appendChild(statusElement);
+                    pollElement.appendChild(questionElement);
+                    
+                    const totalVotes = poll.getTotalVotes();
+                    
+                    poll.options.forEach(option => {
+                        const optionElement = document.createElement('div');
+                        optionElement.className = 'result-item';
+                        
+                        const percentage = totalVotes > 0 ? Math.round((option.votes / totalVotes) * 100) : 0;
+                        
+                        const label = document.createElement('div');
+                        label.textContent = `${option.text}: ${option.votes} oy (${percentage}%)`;
+                        
+                        const bar = document.createElement('div');
+                        bar.className = 'result-bar';
+                        bar.style.width = `${percentage}%`;
+                        
+                        optionElement.appendChild(label);
+                        optionElement.appendChild(bar);
+                        
+                        pollElement.appendChild(optionElement);
+                    });
+                    
+                    if (isAdmin) {
+                        const toggleBtn = document.createElement('button');
+                        toggleBtn.textContent = poll.isActive ? 'Oylamayı Kapat' : 'Oylamayı Aç';
+                        toggleBtn.addEventListener('click', () => {
+                            this.onAdminTogglePoll?.(poll.id);
+                        });
+                        pollElement.appendChild(toggleBtn);
+                    }
+                    
+                    container.appendChild(pollElement);
+                });
+            }
+
+            renderAdminPolls(polls, deleteHandler) {
+                const container = document.getElementById('adminPollList');
+                container.innerHTML = '';
+
+                if (polls.length === 0) {
+                    container.innerHTML = '<p>Henüz hiç oylama oluşturulmamış.</p>';
+                    return;
+                }
+
+                polls.forEach(poll => {
+                    const pollElement = document.createElement('div');
+                    pollElement.className = 'poll-item';
+                    
+                    const questionElement = document.createElement('div');
+                    questionElement.textContent = poll.question;
+                    
+                    const statusElement = document.createElement('span');
+                    statusElement.className = `poll-status ${poll.isActive ? 'status-active' : 'status-closed'}`;
+                    statusElement.textContent = poll.isActive ? 'Aktif' : 'Kapalı';
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = 'Sil';
+                    deleteBtn.className = 'admin-btn';
+                    deleteBtn.addEventListener('click', () => deleteHandler(poll.id));
+                    
+                    pollElement.appendChild(questionElement);
+                    pollElement.appendChild(statusElement);
+                    pollElement.appendChild(deleteBtn);
+                    
+                    container.appendChild(pollElement);
+                });
+            }
+
+            bindAdminCreatePoll(handler) {
+                document.getElementById('addOptionBtn').addEventListener('click', () => {
+                    const optionCount = document.querySelectorAll('.poll-option').length;
+                    const newOption = document.createElement('input');
+                    newOption.type = 'text';
+                    newOption.className = 'poll-option';
+                    newOption.placeholder = `Seçenek ${optionCount + 1}`;
+                    document.getElementById('pollOptions').appendChild(newOption);
+                });
+
+                document.getElementById('createPollBtn').addEventListener('click', () => {
+                    const question = document.getElementById('pollQuestion').value.trim();
+                    const options = Array.from(document.querySelectorAll('.poll-option'))
+                        .map(option => option.value.trim())
+                        .filter(option => option !== '');
+                    
+                    if (question === '') {
+                        alert('Lütfen bir oylama sorusu girin!');
+                        return;
+                    }
+                    
+                    if (options.length < 2) {
+                        alert('En az 2 seçenek eklemelisiniz!');
+                        return;
+                    }
+                    
+                    handler(question, options);
+                    
+                    // formu temizle
+                    document.getElementById('pollQuestion').value = '';
+                    document.getElementById('pollOptions').innerHTML = `
+                        <input type="text" class="poll-option" placeholder="Seçenek 1">
+                        <input type="text" class="poll-option" placeholder="Seçenek 2">
+                    `;
+                });
+            }
+
+            bindNavigation(handlers) {
+                document.getElementById('viewResultsBtn')?.addEventListener('click', handlers.showResults);
+                document.getElementById('backToVotingBtn')?.addEventListener('click', handlers.backToVoting);
+                document.getElementById('adminViewResultsBtn')?.addEventListener('click', handlers.adminViewResults);
+            }
+
+            set onAdminTogglePoll(handler) {
+                this._onAdminTogglePoll = handler;
+            }
+
+            get onAdminTogglePoll() {
+                return this._onAdminTogglePoll;
+            }
+        }
+
+        // 4. UYGULAMA KONTROLÜ 
+        class VotingApp {
+            constructor() {
+                this.authService = new AuthService();
+                this.pollService = new PollService();
+                this.viewManager = new ViewManager();
+                
+                this.initialize();
+            }
+            
+            initialize() {
+                this.bindEvents();
+                this.showLogin();
+            }
+            
+            bindEvents() {
+                // Giriş/Çıkış 
+                this.viewManager.bindLogin(this.handleLogin.bind(this));
+                this.viewManager.bindLogout(this.handleLogout.bind(this));
+                
+                // Navigasyon 
+                this.viewManager.bindNavigation({
+                    showResults: this.showResults.bind(this),
+                    backToVoting: this.backToVoting.bind(this),
+                    adminViewResults: this.showAdminResults.bind(this)
+                });
+                
+                // Yönetici 
+                this.viewManager.bindAdminCreatePoll(this.handleCreatePoll.bind(this));
+                this.viewManager.onAdminTogglePoll = this.togglePollStatus.bind(this);
+            }
+            
+            handleLogin(username, password, userType) {
+                if (this.authService.login(username, password)) {
+                    if (this.authService.isAdmin()) {
+                        this.showAdminPanel();
+                        this.viewManager.renderAdminPolls(this.pollService.polls, this.deletePoll.bind(this));
+                    } else {
+                        this.showVotingPanel();
+                    }
+                } else {
+                    alert('Geçersiz kullanıcı adı, şifre veya kullanıcı türü!');
+                }
+            }
+            
+            handleLogout() {
+                this.authService.logout();
+                this.showLogin();
+            }
+            
+            handleVote(pollId, optionIndex) {
+                if (this.pollService.vote(pollId, optionIndex)) {
+                    this.viewManager.renderActivePolls(
+                        this.pollService.getActivePolls(),
+                        this.pollService.votedPolls,
+                        this.handleVote.bind(this)
+                    );
+                    alert('Oyunuz kaydedildi!');
+                }
+            }
+            
+            handleCreatePoll(question, options) {
+                this.pollService.createPoll(question, options);
+                this.viewManager.renderAdminPolls(this.pollService.polls, this.deletePoll.bind(this));
+                alert('Yeni oylama başarıyla oluşturuldu!');
+            }
+            
+            togglePollStatus(pollId) {
+                this.pollService.togglePollStatus(pollId);
+                this.viewManager.renderResults(this.pollService.polls, true);
+            }
+            
+            deletePoll(pollId) {
+                if (confirm('Bu oylamayı silmek istediğinize emin misiniz?')) {
+                    this.pollService.deletePoll(pollId);
+                    this.viewManager.renderAdminPolls(this.pollService.polls, this.deletePoll.bind(this));
+                }
+            }
+            
+            showLogin() {
+                this.viewManager.showSection('login');
+            }
+            
+            showVotingPanel() {
+                this.viewManager.showSection('voting');
+                this.viewManager.renderActivePolls(
+                    this.pollService.getActivePolls(),
+                    this.pollService.votedPolls,
+                    this.handleVote.bind(this)
+                );
+            }
+            
+            showAdminPanel() {
+                this.viewManager.showSection('admin');
+            }
+            
+            showResults() {
+                this.viewManager.showSection('results');
+                this.viewManager.renderResults(this.pollService.polls);
+            }
+            
+            showAdminResults() {
+                this.viewManager.showSection('results');
+                this.viewManager.renderResults(this.pollService.polls, true);
+            }
+            
+            backToVoting() {
+                if (this.authService.isAdmin()) {
+                    this.showAdminPanel();
+                } else {
+                    this.showVotingPanel();
+                }
+            }
+        }
+
+        // Uygulamayı başlat
+        document.addEventListener('DOMContentLoaded', () => {
+            new VotingApp();
+        });
+    </script>
+</body>
+</html>
